@@ -19,6 +19,8 @@ namespace KungFuMasterRemake2
         GraphicsDeviceManager graphics;
         SpriteBatch spriteBatch;
 
+        //hihi
+
         public Game1()
         {
             graphics = new GraphicsDeviceManager(this);
