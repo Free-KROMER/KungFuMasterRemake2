@@ -20,6 +20,7 @@ namespace KungFuMasterRemake2
         SpriteBatch spriteBatch;
 
         //hihihihi
+        //hi
 
         public Game1()
         {
