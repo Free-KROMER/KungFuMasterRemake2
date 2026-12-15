@@ -41,6 +41,8 @@ namespace KungFuMasterRemake2
         int moveY;
 
         Boolean movePlayer;
+        Boolean moveLeft;
+        Boolean moveRight;
 
         Random random;
 
@@ -71,8 +73,10 @@ namespace KungFuMasterRemake2
             playerRect = new Rectangle(GraphicsDevice.Viewport.Width / 2 - 50, GraphicsDevice.Viewport.Height - 200, 100, 100);
             //(1792, 200);
             backgroundRect = new Rectangle(-2980, 0, 4480, 500);
+            enemyTextures = new Dictionary<Enemy.EnemyType, Dictionary<string, Texture2D>>();
 
             moveY = 0;
+            moveLeft = true;
 
             oldKB = Keyboard.GetState();
             base.Initialize();
@@ -128,11 +132,17 @@ namespace KungFuMasterRemake2
             }
             if(kb.IsKeyDown(Keys.A))
             {
+                moveLeft = true;
+                moveRight = false;
                 if(movePlayer)
                 {
-                    if (playerRect.X > -50)
+                    if (playerRect.X > 300)
                     {
                         playerRect.X -= 10;
+                    }
+                    if (playerRect.X > GraphicsDevice.Viewport.Width / 2 - 60 && playerRect.X < GraphicsDevice.Viewport.Width / 2 - 40)
+                    {
+                        movePlayer = false;
                     }
                 }
                 else
@@ -150,10 +160,31 @@ namespace KungFuMasterRemake2
             }
             if(kb.IsKeyDown(Keys.D))
             {
-                if(playerRect.X <= GraphicsDevice.Viewport.Width - 160)
+                moveRight = true;
+                moveLeft = false;
+                if(movePlayer)
                 {
-                    playerRect.X += 10;
+                    if (playerRect.X <= GraphicsDevice.Viewport.Width - 160)
+                    {
+                        playerRect.X += 10;
+                    }
+                    if(playerRect.X > GraphicsDevice.Viewport.Width / 2 - 60 && playerRect.X < GraphicsDevice.Viewport.Width / 2 - 40)
+                    {
+                        movePlayer = false;
+                    }
                 }
+                else
+                {
+                    if(backgroundRect.X >= -2980)
+                    {
+                        backgroundRect.X -= 10;
+                    }
+                    else
+                    {
+                        movePlayer = true;
+                    }
+                }
+                
             }
             if(willJump)
             {
@@ -220,11 +251,20 @@ namespace KungFuMasterRemake2
             // TODO: Add your drawing code here
             spriteBatch.Begin();
 
+            
             spriteBatch.Draw(background, backgroundRect, Color.White);
             spriteBatch.Draw(player, playerRect, Color.White);
             foreach (Enemy enemy in enemies)
             {
                 enemy.Draw(spriteBatch);
+            }
+            if (moveRight)
+            {
+                spriteBatch.Draw(player, playerRect, Color.White);
+            }
+            if (moveLeft)
+            {
+                spriteBatch.Draw(player, playerRect, null, Color.White, 0f, new Vector2(), SpriteEffects.FlipHorizontally, 0f);
             }
 
             spriteBatch.End();
