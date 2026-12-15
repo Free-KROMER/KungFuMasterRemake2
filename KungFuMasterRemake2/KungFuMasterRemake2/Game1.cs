@@ -19,6 +19,9 @@ namespace KungFuMasterRemake2
         GraphicsDeviceManager graphics;
         SpriteBatch spriteBatch;
 
+        Dictionary<Enemy.EnemyType, Dictionary<string, Texture2D>> enemyTextures;
+
+        Enemy testEnemy;
         KeyboardState oldKB;
 
         Texture2D playerStand;
@@ -51,6 +54,8 @@ namespace KungFuMasterRemake2
         protected override void Initialize()
         {
             // TODO: Add your initialization logic here
+            enemyTextures = new Dictionary<Enemy.EnemyType, Dictionary<string, Texture2D>>();
+            playerRect = new Rectangle(0, GraphicsDevice.Viewport.Height - 100, 100, 100);
             playerRect = new Rectangle(GraphicsDevice.Viewport.Width / 2 - 50, GraphicsDevice.Viewport.Height - 200, 100, 100);
             //(1792, 200);
             backgroundRect = new Rectangle(-2980, 0, 4480, 500);
@@ -71,6 +76,10 @@ namespace KungFuMasterRemake2
             spriteBatch = new SpriteBatch(GraphicsDevice);
 
             // TODO: use this.Content to load your game content here
+            enemyTextures.Add(Enemy.EnemyType.Gripper, new Dictionary<string, Texture2D>());
+            enemyTextures[Enemy.EnemyType.Gripper].Add("idle", Content.Load<Texture2D>("Gripper/gripper-idle"));
+
+            testEnemy = new Enemy(new Rectangle(150,150,150,150), enemyTextures[Enemy.EnemyType.Gripper]["idle"], Enemy.EnemyType.Gripper, Enemy.Direction.Left);
             playerKick = Content.Load<Texture2D>("kungfumaster-arc_thomas_jumpkick");
             playerStand = Content.Load<Texture2D>("kungfumaster-arc_thomas_stand");
             background = Content.Load<Texture2D>("kungfumaster-arc_floor1");
