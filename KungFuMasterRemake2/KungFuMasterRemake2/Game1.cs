@@ -24,16 +24,22 @@ namespace KungFuMasterRemake2
         Texture2D playerStand;
         Texture2D playerKick;
         Texture2D player;
+        Texture2D background;
 
+        Rectangle backgroundRect;
         Rectangle playerRect;
 
         Boolean willJump;
         int moveY;
 
+        Boolean movePlayer;
+
         public Game1()
         {
             graphics = new GraphicsDeviceManager(this);
             Content.RootDirectory = "Content";
+            graphics.PreferredBackBufferWidth = 1500;
+            graphics.PreferredBackBufferHeight = 500;
         }
 
         /// <summary>
@@ -45,7 +51,9 @@ namespace KungFuMasterRemake2
         protected override void Initialize()
         {
             // TODO: Add your initialization logic here
-            playerRect = new Rectangle(0, GraphicsDevice.Viewport.Height - 100, 100, 100);
+            playerRect = new Rectangle(GraphicsDevice.Viewport.Width / 2 - 50, GraphicsDevice.Viewport.Height - 200, 100, 100);
+            //(1792, 200);
+            backgroundRect = new Rectangle(-2980, 0, 4480, 500);
 
             moveY = 0;
 
@@ -65,6 +73,7 @@ namespace KungFuMasterRemake2
             // TODO: use this.Content to load your game content here
             playerKick = Content.Load<Texture2D>("kungfumaster-arc_thomas_jumpkick");
             playerStand = Content.Load<Texture2D>("kungfumaster-arc_thomas_stand");
+            background = Content.Load<Texture2D>("kungfumaster-arc_floor1");
             player = playerStand;
         }
 
@@ -98,14 +107,29 @@ namespace KungFuMasterRemake2
             }
             if(kb.IsKeyDown(Keys.A))
             {
-                if(playerRect.X > -50)
+                if(movePlayer)
                 {
-                    playerRect.X -= 10;
+                    if (playerRect.X > -50)
+                    {
+                        playerRect.X -= 10;
+                    }
                 }
+                else
+                {
+                    if(backgroundRect.X < 0)
+                    {
+                        backgroundRect.X += 10;
+                    }
+                    else
+                    {
+                        movePlayer = true;
+                    }
+                }
+                
             }
             if(kb.IsKeyDown(Keys.D))
             {
-                if(playerRect.X <= GraphicsDevice.Viewport.Width + 50)
+                if(playerRect.X <= GraphicsDevice.Viewport.Width - 160)
                 {
                     playerRect.X += 10;
                 }
@@ -152,6 +176,7 @@ namespace KungFuMasterRemake2
             // TODO: Add your drawing code here
             spriteBatch.Begin();
 
+            spriteBatch.Draw(background, backgroundRect, Color.White);
             spriteBatch.Draw(player, playerRect, Color.White);
 
             spriteBatch.End();
