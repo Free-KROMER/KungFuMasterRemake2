@@ -21,7 +21,7 @@ namespace KungFuMasterRemake2
 
         public enum EnemyType
         {
-            Fighter,
+            Gripper,
         }
 
         public enum Direction
@@ -36,7 +36,7 @@ namespace KungFuMasterRemake2
             this.texture = texture;
             this.direction = direction;
 
-            if (enemyType == EnemyType.Fighter)
+            if (enemyType == EnemyType.Gripper)
             {
                 speed = 3;
                 health = 10;

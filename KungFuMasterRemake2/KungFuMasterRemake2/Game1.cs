@@ -19,6 +19,10 @@ namespace KungFuMasterRemake2
         GraphicsDeviceManager graphics;
         SpriteBatch spriteBatch;
 
+        Dictionary<Enemy.EnemyType, Dictionary<string, Texture2D>> enemyTextures;
+
+        Enemy testEnemy;
+
         public Game1()
         {
             graphics = new GraphicsDeviceManager(this);
@@ -34,6 +38,7 @@ namespace KungFuMasterRemake2
         protected override void Initialize()
         {
             // TODO: Add your initialization logic here
+            enemyTextures = new Dictionary<Enemy.EnemyType, Dictionary<string, Texture2D>>();
 
             base.Initialize();
         }
@@ -48,6 +53,10 @@ namespace KungFuMasterRemake2
             spriteBatch = new SpriteBatch(GraphicsDevice);
 
             // TODO: use this.Content to load your game content here
+            enemyTextures.Add(Enemy.EnemyType.Gripper, new Dictionary<string, Texture2D>());
+            enemyTextures[Enemy.EnemyType.Gripper].Add("idle", Content.Load<Texture2D>("Gripper/gripper-idle"));
+
+            testEnemy = new Enemy(new Rectangle(150,150,150,150), enemyTextures[Enemy.EnemyType.Gripper]["idle"], Enemy.EnemyType.Gripper, Enemy.Direction.Left);
         }
 
         /// <summary>
