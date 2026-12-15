@@ -19,6 +19,17 @@ namespace KungFuMasterRemake2
         GraphicsDeviceManager graphics;
         SpriteBatch spriteBatch;
 
+        KeyboardState oldKB;
+
+        Texture2D playerStand;
+        Texture2D playerKick;
+        Texture2D player;
+
+        Rectangle playerRect;
+
+        Boolean willJump;
+        int moveY;
+
         public Game1()
         {
             graphics = new GraphicsDeviceManager(this);
@@ -34,7 +45,11 @@ namespace KungFuMasterRemake2
         protected override void Initialize()
         {
             // TODO: Add your initialization logic here
+            playerRect = new Rectangle(0, GraphicsDevice.Viewport.Height - 100, 100, 100);
 
+            moveY = 0;
+
+            oldKB = Keyboard.GetState();
             base.Initialize();
         }
 
@@ -48,6 +63,9 @@ namespace KungFuMasterRemake2
             spriteBatch = new SpriteBatch(GraphicsDevice);
 
             // TODO: use this.Content to load your game content here
+            playerKick = Content.Load<Texture2D>("kungfumaster-arc_thomas_jumpkick");
+            playerStand = Content.Load<Texture2D>("kungfumaster-arc_thomas_stand");
+            player = playerStand;
         }
 
         /// <summary>
@@ -66,13 +84,61 @@ namespace KungFuMasterRemake2
         /// <param name="gameTime">Provides a snapshot of timing values.</param>
         protected override void Update(GameTime gameTime)
         {
+            KeyboardState kb = Keyboard.GetState();
             // Allows the game to exit
-            if (GamePad.GetState(PlayerIndex.One).Buttons.Back == ButtonState.Pressed)
+            if (GamePad.GetState(PlayerIndex.One).Buttons.Back == ButtonState.Pressed || (kb.IsKeyDown(Keys.Escape) && !oldKB.IsKeyDown(Keys.Escape)))
                 this.Exit();
 
             // TODO: Add your update logic here
 
+            if (kb.IsKeyDown(Keys.W) && !oldKB.IsKeyDown(Keys.W) && willJump == false)
+            {
+                moveY = 0;
+                willJump = true;
+            }
+            if(kb.IsKeyDown(Keys.A))
+            {
+                if(playerRect.X > -50)
+                {
+                    playerRect.X -= 10;
+                }
+            }
+            if(kb.IsKeyDown(Keys.D))
+            {
+                if(playerRect.X <= GraphicsDevice.Viewport.Width + 50)
+                {
+                    playerRect.X += 10;
+                }
+            }
+            if(willJump)
+            {
+                jump();
+            }
+
+            oldKB = kb;
             base.Update(gameTime);
+        }
+
+        public void jump()
+        {
+            if(moveY < 15)
+            {
+                playerRect.Y -= 10;
+                moveY++; ;
+            }
+            else if(moveY < 20)
+            {
+                moveY++;
+            }
+            else if(moveY < 35)
+            {
+                playerRect.Y += 10;
+                moveY++; ;
+            }
+            else
+            {
+                willJump = false;
+            }
         }
 
         /// <summary>
@@ -81,9 +147,14 @@ namespace KungFuMasterRemake2
         /// <param name="gameTime">Provides a snapshot of timing values.</param>
         protected override void Draw(GameTime gameTime)
         {
-            GraphicsDevice.Clear(Color.CornflowerBlue);
+            GraphicsDevice.Clear(Color.White);
 
             // TODO: Add your drawing code here
+            spriteBatch.Begin();
+
+            spriteBatch.Draw(player, playerRect, Color.White);
+
+            spriteBatch.End();
 
             base.Draw(gameTime);
         }
