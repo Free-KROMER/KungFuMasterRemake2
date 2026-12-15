@@ -38,7 +38,7 @@ namespace KungFuMasterRemake2
 
             if (enemyType == EnemyType.Gripper)
             {
-                speed = 3;
+                speed = 8;
                 health = 10;
             }
         }
@@ -57,7 +57,7 @@ namespace KungFuMasterRemake2
 
         public void Draw(SpriteBatch spriteBatch)
         {
-            spriteBatch.Draw(texture, rectangle, null, Color.White, 0, new Vector2(), direction == Direction.Left ? SpriteEffects.FlipHorizontally : SpriteEffects.None, 0);
+            spriteBatch.Draw(texture, rectangle, null, Color.White, 0, new Vector2(), direction == Direction.Left ? SpriteEffects.None : SpriteEffects.FlipHorizontally, 0);
         }
     }
 }

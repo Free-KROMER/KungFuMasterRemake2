@@ -29,6 +29,11 @@ namespace KungFuMasterRemake2
         Texture2D player;
         Texture2D background;
 
+        List<Enemy> enemies;
+        int totalEnemiesSpawned;
+        int totalEnemiesAllowedToSpawn;
+        int enemySpawnTimer;
+
         Rectangle backgroundRect;
         Rectangle playerRect;
 
@@ -36,6 +41,8 @@ namespace KungFuMasterRemake2
         int moveY;
 
         Boolean movePlayer;
+
+        Random random;
 
         public Game1()
         {
@@ -55,7 +62,12 @@ namespace KungFuMasterRemake2
         {
             // TODO: Add your initialization logic here
             enemyTextures = new Dictionary<Enemy.EnemyType, Dictionary<string, Texture2D>>();
-            playerRect = new Rectangle(0, GraphicsDevice.Viewport.Height - 100, 100, 100);
+            enemies = new List<Enemy>();
+            enemyTextures.Add(Enemy.EnemyType.Gripper, new Dictionary<string, Texture2D>());
+            totalEnemiesAllowedToSpawn = 20;
+
+            random = new Random();
+
             playerRect = new Rectangle(GraphicsDevice.Viewport.Width / 2 - 50, GraphicsDevice.Viewport.Height - 200, 100, 100);
             //(1792, 200);
             backgroundRect = new Rectangle(-2980, 0, 4480, 500);
@@ -76,10 +88,10 @@ namespace KungFuMasterRemake2
             spriteBatch = new SpriteBatch(GraphicsDevice);
 
             // TODO: use this.Content to load your game content here
-            enemyTextures.Add(Enemy.EnemyType.Gripper, new Dictionary<string, Texture2D>());
             enemyTextures[Enemy.EnemyType.Gripper].Add("idle", Content.Load<Texture2D>("Gripper/gripper-idle"));
+            
+            testEnemy = new Enemy(new Rectangle(150,150,150,150), enemyTextures[Enemy.EnemyType.Gripper]["idle"], Enemy.EnemyType.Gripper, Enemy.Direction.Right);
 
-            testEnemy = new Enemy(new Rectangle(150,150,150,150), enemyTextures[Enemy.EnemyType.Gripper]["idle"], Enemy.EnemyType.Gripper, Enemy.Direction.Left);
             playerKick = Content.Load<Texture2D>("kungfumaster-arc_thomas_jumpkick");
             playerStand = Content.Load<Texture2D>("kungfumaster-arc_thomas_stand");
             background = Content.Load<Texture2D>("kungfumaster-arc_floor1");
@@ -148,6 +160,29 @@ namespace KungFuMasterRemake2
                 jump();
             }
 
+            enemySpawnTimer++;
+
+            if (totalEnemiesSpawned <= totalEnemiesAllowedToSpawn && enemySpawnTimer >= 127)
+            {
+                if (random.Next(2) == 0)
+                {
+                    enemies.Add(new Enemy(new Rectangle(-100, GraphicsDevice.Viewport.Height - 200, 100, 100), enemyTextures[Enemy.EnemyType.Gripper]["idle"], Enemy.EnemyType.Gripper, Enemy.Direction.Right));
+                }
+                else
+                {
+                    enemies.Add(new Enemy(new Rectangle(GraphicsDevice.Viewport.Width, GraphicsDevice.Viewport.Height - 200, 100, 100), enemyTextures[Enemy.EnemyType.Gripper]["idle"], Enemy.EnemyType.Gripper, Enemy.Direction.Left));
+                }
+                enemySpawnTimer = 0;
+                totalEnemiesSpawned++;
+            }
+
+            foreach(Enemy enemy in enemies)
+            {
+                enemy.Update();
+            }
+
+            testEnemy.Update();
+
             oldKB = kb;
             base.Update(gameTime);
         }
@@ -187,6 +222,10 @@ namespace KungFuMasterRemake2
 
             spriteBatch.Draw(background, backgroundRect, Color.White);
             spriteBatch.Draw(player, playerRect, Color.White);
+            foreach (Enemy enemy in enemies)
+            {
+                enemy.Draw(spriteBatch);
+            }
 
             spriteBatch.End();
 
