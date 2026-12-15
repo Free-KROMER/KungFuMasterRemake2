@@ -46,6 +46,8 @@ namespace KungFuMasterRemake2
 
         Random random;
 
+        int holdKick;
+
         public Game1()
         {
             graphics = new GraphicsDeviceManager(this);
@@ -75,6 +77,8 @@ namespace KungFuMasterRemake2
 
             moveY = 0;
             moveLeft = true;
+
+            holdKick = 0;
 
             oldKB = Keyboard.GetState();
             base.Initialize();
@@ -182,13 +186,17 @@ namespace KungFuMasterRemake2
                         movePlayer = true;
                     }
                 }
-                
             }
             if(willJump)
             {
                 jump();
             }
 
+            if (kb.IsKeyDown(Keys.E) && !oldKB.IsKeyDown(Keys.E))
+            {
+                player = playerKick;
+                holdKick = 1;
+            }
             enemySpawnTimer++;
 
             if (totalEnemiesSpawned <= totalEnemiesAllowedToSpawn && enemySpawnTimer >= 127)
