@@ -39,6 +39,8 @@ namespace KungFuMasterRemake2
         Boolean moveLeft;
         Boolean moveRight;
 
+        int holdKick;
+
         public Game1()
         {
             graphics = new GraphicsDeviceManager(this);
@@ -63,6 +65,8 @@ namespace KungFuMasterRemake2
 
             moveY = 0;
             moveLeft = true;
+
+            holdKick = 0;
 
             oldKB = Keyboard.GetState();
             base.Initialize();
@@ -170,12 +174,28 @@ namespace KungFuMasterRemake2
                         movePlayer = true;
                     }
                 }
-                
             }
             if(willJump)
             {
                 jump();
             }
+
+            if (kb.IsKeyDown(Keys.E) && !oldKB.IsKeyDown(Keys.E))
+            {
+                player = playerKick;
+                holdKick = 1;
+            }
+
+            if (holdKick >= 1)
+            {
+                holdKick++;
+            }
+            if(holdKick == 31)
+            {
+                holdKick = 0;
+                player = playerStand;
+            }
+
 
             oldKB = kb;
             base.Update(gameTime);
