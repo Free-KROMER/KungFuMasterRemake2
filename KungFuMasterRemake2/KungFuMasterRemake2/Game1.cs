@@ -19,6 +19,35 @@ namespace KungFuMasterRemake2
         GraphicsDeviceManager graphics;
         SpriteBatch spriteBatch;
 
+        Texture2D enemyTexture;
+
+        Enemy testEnemy;
+        KeyboardState oldKB;
+
+        Texture2D playerStand;
+        Texture2D playerKick;
+        Texture2D player;
+        Texture2D background;
+
+        List<Enemy> enemies;
+        int totalEnemiesSpawned;
+        int totalEnemiesAllowedToSpawn;
+        int enemySpawnTimer;
+
+        Rectangle backgroundRect;
+        Rectangle playerRect;
+
+        Boolean willJump;
+        int moveY;
+
+        Boolean movePlayer;
+        Boolean moveLeft;
+        Boolean moveRight;
+
+        Random random;
+
+        int holdKick;
+
         //hihihihi
         //hi
         //AAAAAAAAAAAAAAAAA
@@ -26,6 +55,8 @@ namespace KungFuMasterRemake2
         {
             graphics = new GraphicsDeviceManager(this);
             Content.RootDirectory = "Content";
+            graphics.PreferredBackBufferWidth = 1500;
+            graphics.PreferredBackBufferHeight = 500;
         }
 
         /// <summary>
@@ -37,7 +68,22 @@ namespace KungFuMasterRemake2
         protected override void Initialize()
         {
             // TODO: Add your initialization logic here
+            enemies = new List<Enemy>();
+            System.Diagnostics.Debug.WriteLine("Muy Confusado");
+            totalEnemiesAllowedToSpawn = 20;
 
+            random = new Random();
+
+            playerRect = new Rectangle(GraphicsDevice.Viewport.Width / 2 - 50, GraphicsDevice.Viewport.Height - 200, 100, 100);
+            //(1792, 200);
+            backgroundRect = new Rectangle(-2980, 0, 4480, 500);
+
+            moveY = 0;
+            moveLeft = true;
+
+            holdKick = 0;
+
+            oldKB = Keyboard.GetState();
             base.Initialize();
         }
 
@@ -51,6 +97,14 @@ namespace KungFuMasterRemake2
             spriteBatch = new SpriteBatch(GraphicsDevice);
 
             // TODO: use this.Content to load your game content here
+            enemyTexture = Content.Load<Texture2D>("Gripper/gripper-idle");
+            
+            testEnemy = new Enemy(new Rectangle(150,150,150,150), enemyTexture, Enemy.EnemyType.Gripper, Enemy.Direction.Right);
+
+            playerKick = Content.Load<Texture2D>("kungfumaster-arc_thomas_jumpkick");
+            playerStand = Content.Load<Texture2D>("kungfumaster-arc_thomas_stand");
+            background = Content.Load<Texture2D>("kungfumaster-arc_floor1");
+            player = playerStand;
         }
 
         /// <summary>
@@ -69,13 +123,130 @@ namespace KungFuMasterRemake2
         /// <param name="gameTime">Provides a snapshot of timing values.</param>
         protected override void Update(GameTime gameTime)
         {
+            KeyboardState kb = Keyboard.GetState();
             // Allows the game to exit
-            if (GamePad.GetState(PlayerIndex.One).Buttons.Back == ButtonState.Pressed)
+            if (GamePad.GetState(PlayerIndex.One).Buttons.Back == ButtonState.Pressed || (kb.IsKeyDown(Keys.Escape) && !oldKB.IsKeyDown(Keys.Escape)))
                 this.Exit();
 
             // TODO: Add your update logic here
 
+            if (kb.IsKeyDown(Keys.W) && !oldKB.IsKeyDown(Keys.W) && willJump == false)
+            {
+                moveY = 0;
+                willJump = true;
+            }
+            if(kb.IsKeyDown(Keys.A))
+            {
+                moveLeft = true;
+                moveRight = false;
+                if(movePlayer)
+                {
+                    if (playerRect.X > 300)
+                    {
+                        playerRect.X -= 10;
+                    }
+                    if (playerRect.X > GraphicsDevice.Viewport.Width / 2 - 60 && playerRect.X < GraphicsDevice.Viewport.Width / 2 - 40)
+                    {
+                        movePlayer = false;
+                    }
+                }
+                else
+                {
+                    if(backgroundRect.X < 0)
+                    {
+                        backgroundRect.X += 10;
+                    }
+                    else
+                    {
+                        movePlayer = true;
+                    }
+                }
+                
+            }
+            if(kb.IsKeyDown(Keys.D))
+            {
+                moveRight = true;
+                moveLeft = false;
+                if(movePlayer)
+                {
+                    if (playerRect.X <= GraphicsDevice.Viewport.Width - 160)
+                    {
+                        playerRect.X += 10;
+                    }
+                    if(playerRect.X > GraphicsDevice.Viewport.Width / 2 - 60 && playerRect.X < GraphicsDevice.Viewport.Width / 2 - 40)
+                    {
+                        movePlayer = false;
+                    }
+                }
+                else
+                {
+                    if(backgroundRect.X >= -2980)
+                    {
+                        backgroundRect.X -= 10;
+                    }
+                    else
+                    {
+                        movePlayer = true;
+                    }
+                }
+            }
+            if(willJump)
+            {
+                jump();
+            }
+
+            if (kb.IsKeyDown(Keys.E) && !oldKB.IsKeyDown(Keys.E))
+            {
+                player = playerKick;
+                holdKick = 1;
+            }
+            enemySpawnTimer++;
+
+            if (totalEnemiesSpawned <= totalEnemiesAllowedToSpawn && enemySpawnTimer >= 127)
+            {
+                if (random.Next(2) == 0)
+                {
+                    enemies.Add(new Enemy(new Rectangle(-100, GraphicsDevice.Viewport.Height - 200, 100, 100), enemyTexture, Enemy.EnemyType.Gripper, Enemy.Direction.Right));
+                }
+                else
+                {
+                    enemies.Add(new Enemy(new Rectangle(GraphicsDevice.Viewport.Width, GraphicsDevice.Viewport.Height - 200, 100, 100), enemyTexture, Enemy.EnemyType.Gripper, Enemy.Direction.Left));
+                }
+                enemySpawnTimer = 0;
+                totalEnemiesSpawned++;
+            }
+
+            foreach(Enemy enemy in enemies)
+            {
+                enemy.Update();
+            }
+
+            testEnemy.Update();
+
+            oldKB = kb;
             base.Update(gameTime);
+        }
+
+        public void jump()
+        {
+            if(moveY < 15)
+            {
+                playerRect.Y -= 10;
+                moveY++; ;
+            }
+            else if(moveY < 20)
+            {
+                moveY++;
+            }
+            else if(moveY < 35)
+            {
+                playerRect.Y += 10;
+                moveY++; ;
+            }
+            else
+            {
+                willJump = false;
+            }
         }
 
         /// <summary>
@@ -84,9 +255,29 @@ namespace KungFuMasterRemake2
         /// <param name="gameTime">Provides a snapshot of timing values.</param>
         protected override void Draw(GameTime gameTime)
         {
-            GraphicsDevice.Clear(Color.CornflowerBlue);
+            GraphicsDevice.Clear(Color.White);
 
             // TODO: Add your drawing code here
+            spriteBatch.Begin();
+
+            
+            spriteBatch.Draw(background, backgroundRect, Color.White);
+
+            foreach (Enemy enemy in enemies)
+            {
+                enemy.Draw(spriteBatch);
+            }
+
+            if (moveRight)
+            {
+                spriteBatch.Draw(player, playerRect, Color.White);
+            }
+            if (moveLeft)
+            {
+                spriteBatch.Draw(player, playerRect, null, Color.White, 0f, new Vector2(), SpriteEffects.FlipHorizontally, 0f);
+            }
+
+            spriteBatch.End();
 
             base.Draw(gameTime);
         }
