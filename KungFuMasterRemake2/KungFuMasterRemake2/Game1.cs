@@ -21,7 +21,7 @@ namespace KungFuMasterRemake2
 
         //hihihihi
         //hi
-
+        //AAAAAAAAAAAAAAAAA
         public Game1()
         {
             graphics = new GraphicsDeviceManager(this);
